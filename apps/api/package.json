@@ -12,23 +12,23 @@
     "render:demo": "tsx scripts/render-demo-seed.ts"
   },
   "dependencies": {
-    "@fastify/cookie": "^11.1.3",
-    "@fastify/cors": "^11.3.1",
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/cors": "^11.4.3",
     "@miftan/fixtures": "*",
     "@miftan/shared": "*",
     "aws4fetch": "^1.0.20",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.4",
-    "fastify": "^5.12.7",
+    "fastify": "^5.12.8",
     "fastify-plugin": "^6.0.1",
     "fastify-type-provider-zod": "^7.0.0",
-    "jose": "^6.2.13",
+    "jose": "^6.2.18",
     "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260702.1",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "drizzle-kit": "^0.31.11",
     "miniflare": "^4.20260730.0",
     "typescript": "~6.0.2",
