@@ -72,17 +72,21 @@ export function SignIn() {
   }
 
   return (
-    <div className="grid min-h-dvh place-items-center bg-surface px-4 py-10">
-      <div className="w-full max-w-sm">
-        <div className="mb-6">
-          <h1>
-            <Link to="/" aria-label={APP_NAME}>
-              <Wordmark size="lg" />
-            </Link>
+    <div className="min-h-dvh bg-surface">
+      <header className="flex h-14 items-center bg-ink px-4 sm:px-8">
+        <Link to="/" aria-label={APP_NAME} className="flex min-h-11 items-center">
+          <Wordmark onInk size="md" />
+        </Link>
+      </header>
+      <div className="mx-auto grid max-w-5xl items-start gap-10 px-4 py-10 sm:px-8 lg:grid-cols-[1.15fr_24rem] lg:gap-16 lg:py-16">
+        <div className="max-w-md">
+          <h1 className="text-3xl font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
+            {t.landing.headline}
           </h1>
-          <p className="mt-1.5 text-2xs text-muted">{t.auth.subtitle}</p>
+          <p className="mt-4 text-base leading-7 text-ink-soft">{t.landing.lede}</p>
         </div>
 
+        <div>
         <form
           className="space-y-4 rounded-[var(--radius-panel)] border border-line bg-bg p-5"
           onSubmit={(e) => {
@@ -204,6 +208,7 @@ export function SignIn() {
             </details>
           </section>
         ) : null}
+        </div>
       </div>
     </div>
   );

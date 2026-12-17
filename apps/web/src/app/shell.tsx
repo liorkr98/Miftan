@@ -12,7 +12,7 @@ import {
 import { useAuth } from '@/api/auth';
 import { api } from '@/api/client';
 import { queryClient } from '@/api/query';
-import { t, daysUntil } from '@miftan/shared';
+import { t, daysUntil, formatDate } from '@miftan/shared';
 import { cn } from '@/lib/utils';
 import { RoleSwitcher } from './role-switcher';
 import { Toaster } from '@/components/shared/toaster';
@@ -82,6 +82,12 @@ function TopBar() {
   const pushToast = useStore((s) => s.pushToast);
   const { capabilities, user, signOut, refreshMe } = useAuth();
   const [verifySent, setVerifySent] = React.useState(false);
+  const today = new Date();
+  const todayIso = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, '0'),
+    String(today.getDate()).padStart(2, '0'),
+  ].join('-');
 
   return (
     <header
@@ -90,6 +96,12 @@ function TopBar() {
     >
       <div className="flex shrink-0 items-center gap-2">
         <Wordmark size="sm" onInk />
+        <time
+          dateTime={todayIso}
+          className="num-board hidden text-xs font-medium text-signal lg:inline"
+        >
+          {formatDate(today)}
+        </time>
         {isDemo ? (
           <span className="hidden rounded-full bg-white/10 px-2 py-0.5 text-2xs font-bold text-on-ink-muted lg:inline">
             {t.shell.demoBadge}

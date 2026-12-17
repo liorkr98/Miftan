@@ -97,9 +97,10 @@ export function DepartureTrack({
           <span>{t.track.axisHint}</span>
         </div>
 
-        <div className="overflow-hidden rounded-[var(--radius-card)] border border-line">
-          {/* Month scale */}
-          <div className="relative h-8 border-b border-line bg-surface">
+        <div className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-bg">
+          {/* Month scale. Ink, like the app's top bar: the board is an
+              instrument, and "today" is the one amber mark on it. */}
+          <div className="relative h-9 border-b border-ink bg-ink">
             <div className="absolute inset-y-0 start-[9.5rem] end-3">
               {ticks.map((tick) => (
                 <div
@@ -111,8 +112,8 @@ export function DepartureTrack({
                     className={cn(
                       'translate-x-1/2 whitespace-nowrap px-1 text-2xs leading-none',
                       tick.isYearStart
-                        ? 'num-board font-semibold text-ink'
-                        : 'font-medium text-muted',
+                        ? 'num-board font-semibold text-on-ink'
+                        : 'font-medium text-on-ink-muted',
                     )}
                   >
                     {tick.isYearStart ? tick.at.getFullYear() : tick.label}
@@ -120,20 +121,27 @@ export function DepartureTrack({
                 </div>
               ))}
             </div>
-            {/* "today" is the right edge of the track area, not of the header */}
-            <div className="absolute inset-y-0 start-[9.5rem] flex items-center">
-              <Badge tone="ink" size="sm" className="whitespace-nowrap">
+            {/* Sits in the name column, flush with the track, so it never
+                covers the first month. */}
+            <div className="absolute inset-y-0 start-0 flex w-[9.5rem] items-center justify-end pe-2">
+              <Badge tone="signal" size="sm" className="whitespace-nowrap">
                 {t.track.today}
               </Badge>
             </div>
           </div>
 
-          {/* Rows */}
-          <ul className="divide-y divide-line">
-            {rows.map((row) => (
+          {/* Rows. The hairline is "now": every bar grows out of it once. */}
+          <div className="relative">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 start-[9.5rem] z-[1] w-0.5 bg-signal"
+            />
+            <ul className="divide-y divide-line">
+            {rows.map((row, index) => (
               <TrackBar
                 key={row.id}
                 row={row}
+                index={index}
                 today={today}
                 end={end}
                 ticks={ticks}
@@ -142,7 +150,8 @@ export function DepartureTrack({
                 dense={dense}
               />
             ))}
-          </ul>
+            </ul>
+          </div>
         </div>
       </div>
 
@@ -154,6 +163,7 @@ export function DepartureTrack({
 
 function TrackBar({
   row,
+  index,
   today,
   end,
   ticks,
@@ -162,6 +172,7 @@ function TrackBar({
   dense,
 }: {
   row: TrackRow;
+  index: number;
   today: Date;
   end: Date;
   ticks: { ratio: number; isYearStart: boolean }[];
@@ -205,17 +216,17 @@ function TrackBar({
           {freeNow ? (
             <div className="absolute top-1/2 start-0 flex -translate-y-1/2 items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-open" />
-              <span className="text-2xs font-semibold text-open-deep">{t.availability.now}</span>
+              <span className="whitespace-nowrap text-2xs font-semibold text-open-deep">{t.availability.now}</span>
             </div>
           ) : (
             <div
               className={cn(
-                'absolute top-1/2 h-2 -translate-y-1/2 rounded-full transition-[width] duration-300 ease-[var(--ease-out-quint)]',
+                'track-grow absolute top-1/2 h-2 -translate-y-1/2 rounded-full',
                 TONE_BAR[row.tone],
                 row.confidence === 'likely' && 'opacity-70',
                 row.confidence === 'unknown' && 'opacity-45',
               )}
-              style={span}
+              style={{ ...span, animationDelay: `${Math.min(index, 5) * 60}ms` }}
             />
           )}
 
@@ -247,7 +258,7 @@ function TrackBar({
           ) : null}
 
           {!until && !freeNow ? (
-            <span className="absolute top-1/2 end-1 -translate-y-1/2 text-2xs text-muted">
+            <span className="absolute top-1/2 end-2 z-[2] -translate-y-1/2 whitespace-nowrap bg-bg px-1.5 text-2xs font-medium text-ink-soft">
               {t.track.noDate}
             </span>
           ) : null}

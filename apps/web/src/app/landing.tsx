@@ -5,20 +5,15 @@ import { APP_NAME, LEGAL_PAGES, t, type TrackRow } from '@miftan/shared';
 import { DepartureTrack } from '@/components/shared/departure-track';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { ArrowLeft, Building2, KeyRound, Scale, Search, ShieldCheck, Sigma } from 'lucide-react';
+import { ArrowLeft, Scale, ShieldCheck, Sigma } from 'lucide-react';
 import { Wordmark } from '@/components/shared/wordmark';
 
 /**
  * The page before sign-in.
  *
- * It says one thing — every apartment has a date — and then shows it, with
- * the real departures board rather than a picture of one. The board is the
- * only amber on the page: amber means "a date exists", and a landing page is
- * exactly where the temptation to spend it on decoration is strongest.
- *
- * Breathing room comes from space, not from ornament. The motion is two slow
- * things — the grid behind the hero, and a line sweeping the board from today
- * into the future — and both stop under reduced motion.
+ * It says one thing: every apartment has a date. Then it shows that, with the
+ * same departures board the product uses. Amber stays on the dates. The page
+ * has no decorative grid, no pulsing dot, and no row of icon cards.
  */
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -55,14 +50,13 @@ function sampleRows(): TrackRow[] {
   ];
 }
 
-const ROLE_ICONS = { owner: Building2, tenant: KeyRound, seeker: Search } as const;
 const PRINCIPLE_ICONS = { privacy: ShieldCheck, fair: Scale, honest: Sigma } as const;
 
 export function Landing() {
-  const rows = React.useMemo(sampleRows, []);
+  const rows = React.useMemo(() => sampleRows(), []);
 
   return (
-    <div className="min-h-dvh bg-bg text-ink">
+    <div className="min-h-dvh bg-surface text-ink">
       {/* ── Top bar ─────────────────────────────────────── */}
       <header className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-5 sm:px-8">
         <Link to="/" aria-label={APP_NAME} className="flex min-h-11 items-center">
@@ -82,95 +76,64 @@ export function Landing() {
       </header>
 
       <main>
-        {/* ── Hero ──────────────────────────────────────── */}
-        <section className="relative isolate overflow-hidden">
-          <div aria-hidden className="landing-grid absolute inset-0 -z-10" />
-          <div className="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-24">
-            <div className="stagger max-w-2xl">
-              <p className="text-sm font-semibold text-muted">{t.landing.eyebrow}</p>
-              <h1 className="mt-4 text-[2.5rem] font-extrabold leading-[1.15] text-ink sm:text-[3.5rem]">
-                {t.landing.headline}
-              </h1>
-              <p className="mt-6 max-w-xl text-lg leading-8 text-ink-soft">{t.landing.lede}</p>
-              <div className="mt-9 flex flex-wrap items-center gap-3">
-                <Button asChild size="lg">
-                  <Link to="/sign-up">
-                    {t.landing.primaryCta}
-                    <ArrowLeft className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="quiet">
-                  <Link to="/sign-in">{t.landing.secondaryCta}</Link>
-                </Button>
-              </div>
+        {/* The sentence, then the board. One screen's worth, start-aligned. */}
+        <section className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-16">
+          <div className="max-w-2xl">
+            <h1 className="text-[2.35rem] font-extrabold leading-[1.12] tracking-[-0.02em] text-ink sm:text-[3.25rem]">
+              {t.landing.headline}
+            </h1>
+            <p className="mt-5 max-w-xl text-lg leading-8 text-ink-soft">{t.landing.lede}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Button asChild size="lg">
+                <Link to="/sign-up">
+                  {t.landing.primaryCta}
+                  <ArrowLeft className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="quiet">
+                <Link to="/sign-in">{t.landing.secondaryCta}</Link>
+              </Button>
             </div>
           </div>
-        </section>
 
-        {/* ── The board — the thesis, not a picture of it ── */}
-        <section className="mx-auto max-w-6xl px-4 sm:px-8">
-          <div className="rounded-[var(--radius-panel)] border border-line bg-surface p-4 shadow-[0_24px_60px_-40px_oklch(0.245_0.018_52/0.45)] sm:p-6">
-            <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h2 className="text-sm font-bold text-ink">{t.landing.boardTitle}</h2>
-              <span className="flex items-center gap-1.5 text-2xs text-muted">
-                <span aria-hidden className="landing-pulse h-1.5 w-1.5 rounded-full bg-ink" />
-                {t.landing.boardLive}
-              </span>
-            </div>
-            <div className="relative">
-              <DepartureTrack rows={rows} months={12} showRent className="bg-bg" />
-              {/* Today → the future. Desktop only: on a phone the board is a
-                  month list, and a sweeping line over a list means nothing. */}
-              <div aria-hidden className="pointer-events-none absolute inset-y-0 start-[9.5rem] end-3 hidden md:block">
-                <span className="landing-sweep absolute inset-y-8 w-px bg-ink/25" />
-              </div>
-            </div>
+          <div className="mt-12">
+            <h2 className="mb-3 text-sm font-bold text-ink">{t.landing.boardTitle}</h2>
+            <DepartureTrack rows={rows} months={12} showRent />
             <p className="mt-3 text-2xs text-muted">{t.landing.boardCaption}</p>
           </div>
         </section>
 
-        {/* ── Three people ──────────────────────────────── */}
-        <section className="mx-auto max-w-6xl px-4 py-20 sm:px-8 sm:py-28">
-          <div className="max-w-xl">
-            <h2 className="text-[1.75rem] font-extrabold leading-tight text-ink sm:text-[2.05rem]">
-              {t.landing.rolesTitle}
-            </h2>
-            <p className="mt-3 text-base leading-7 text-ink-soft">{t.landing.rolesLede}</p>
-          </div>
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {(['owner', 'tenant', 'seeker'] as const).map((key) => {
-              const role = t.landing.roles[key];
-              const Icon = ROLE_ICONS[key];
-              return (
-                <article
-                  key={key}
-                  className="rounded-[var(--radius-panel)] border border-line p-6 transition-[border-color,transform] duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:border-line-strong"
-                >
-                  <span className="grid h-10 w-10 place-items-center rounded-[10px] bg-surface text-ink">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-5 text-lg font-bold text-ink">{role.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-ink-soft">{role.body}</p>
-                  <ul className="mt-5 space-y-2 border-t border-line pt-5">
-                    {role.points.map((point) => (
-                      <li key={point} className="flex items-start gap-2.5 text-sm text-ink-soft">
-                        <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-ink" />
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              );
-            })}
+        {/* Three people, as a list. Not three matching cards with an icon. */}
+        <section className="border-t border-line">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-8 sm:py-24">
+            <div className="max-w-xl">
+              <h2 className="text-[1.75rem] font-extrabold leading-tight text-ink sm:text-[2.05rem]">
+                {t.landing.rolesTitle}
+              </h2>
+              <p className="mt-3 text-base leading-7 text-ink-soft">{t.landing.rolesLede}</p>
+            </div>
+            <div className="mt-10 divide-y divide-line border-y border-line">
+              {(['owner', 'tenant', 'seeker'] as const).map((key) => {
+                const role = t.landing.roles[key];
+                return (
+                  <article key={key} className="grid gap-3 py-7 md:grid-cols-[14rem_1fr_1.1fr] md:items-start md:gap-10">
+                    <h3 className="text-xl font-extrabold text-ink">{role.title}</h3>
+                    <p className="text-sm leading-6 text-ink-soft">{role.body}</p>
+                    <ul className="space-y-1.5">
+                      {role.points.map((point) => (
+                        <li key={point} className="text-sm text-ink">
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                );
+              })}
+            </div>
           </div>
         </section>
 
-        {/* ── Three tenets ──────────────────────────────── */}
-        {/* A row of dividers, not a second row of cards — the roles above
-            already used the bordered/hover-lift card shape, and repeating
-            it here for an unrelated 3-item list is the thing that makes a
-            page read as a template rather than something composed. */}
-        <section className="border-y border-line bg-surface">
+        <section className="border-y border-line bg-bg">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-8 sm:py-20">
             <h2 className="text-sm font-bold text-muted">{t.landing.principlesTitle}</h2>
             <div className="mt-8 grid gap-8 sm:grid-cols-3">
@@ -195,13 +158,13 @@ export function Landing() {
         </section>
 
         {/* ── Close ─────────────────────────────────────── */}
-        <section className="mx-auto max-w-6xl px-4 py-20 sm:px-8 sm:py-28">
-          <div className="rounded-[var(--radius-panel)] bg-ink px-6 py-14 text-center sm:px-12 sm:py-20">
-            <h2 className="text-[1.75rem] font-extrabold leading-tight text-on-ink sm:text-[2.4rem]">
+        <section className="bg-ink">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-8 sm:py-24">
+            <h2 className="max-w-xl text-[1.75rem] font-extrabold leading-tight text-on-ink sm:text-[2.4rem]">
               {t.landing.closingTitle}
             </h2>
-            <p className="mx-auto mt-4 max-w-lg text-base leading-7 text-on-ink-muted">{t.landing.closingBody}</p>
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <p className="mt-4 max-w-lg text-base leading-7 text-on-ink-muted">{t.landing.closingBody}</p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link
                 to="/sign-up"
                 className="press inline-flex h-12 items-center gap-2 rounded-[var(--radius-control)] bg-bg px-6 text-base font-bold text-ink transition-colors duration-150 hover:bg-surface"
